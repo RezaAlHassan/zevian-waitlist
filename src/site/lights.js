@@ -1,4 +1,4 @@
-// Two small canvases: the field of lights behind the first screen, and the Zevian mark at the end.
+// Two small canvases: the field of lights behind the first screen, and the board of questions at the end.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STEP = 10, DOT = 2;
 
@@ -47,34 +47,58 @@ function loop(canvas, draw) {
   addEventListener('zevian:ask', () => { if (!still) asked = performance.now(); });
 }
 
+// Letters for the board, five lights wide and seven high. Each number is one row, read as five bits.
+const LETTERS = {
+  A: [14, 17, 17, 31, 17, 17, 17], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16],
+  G: [14, 17, 16, 23, 17, 17, 14], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31],
+  M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], R: [30, 17, 17, 30, 20, 18, 17],
+  S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], W: [17, 17, 17, 21, 21, 21, 10], Y: [17, 17, 10, 4, 4, 4, 4], '?': [14, 17, 1, 2, 4, 0, 4],
+};
+// The label of the canvas in index.html lists the same questions.
+const QUESTIONS = [['WHO NEEDS', 'COACHING?'], ['WHICH DEALS', 'ARE AT RISK?'], ['WHO MISSED', 'FOLLOW UPS?'], ['WHY ARE WE', 'LOSING', 'DEALS?']];
+const HOLD = 4200, CHANGE = 900, COLS = 79, LINE = 11;
+
 {
-  const canvas = document.getElementById('mark'), img = new Image();
-  let view, dots = [];
+  const canvas = document.getElementById('board');
+  let view, dots = [], step = 8;
   const size = () => {
-    if (!img.naturalWidth) return;
     view = fit(canvas);
-    const side = Math.min(view.width, view.height) * 0.62, cols = Math.round(side / 8), rows = Math.round(cols * 36 / 34);
-    const small = Object.assign(document.createElement('canvas'), { width: cols, height: rows }), s = small.getContext('2d');
-    s.drawImage(img, 0, 0, cols, rows);
-    const px = s.getImageData(0, 0, cols, rows).data, left = (view.width - cols * 8) / 2, top = (view.height - rows * 8) / 2;
+    step = view.width / COLS;
+    const rows = Math.floor(view.height / step);
+    const lit = QUESTIONS.map((lines) => {
+      const on = new Set(), top = Math.round((rows - lines.length * LINE + LINE - 7) / 2);
+      lines.forEach((line, l) => {
+        const left = Math.round((COLS - line.length * 6 + 1) / 2);
+        [...line].forEach((ch, i) => LETTERS[ch]?.forEach((bits, y) => {
+          for (let x = 0; x < 5; x++) if (bits & (16 >> x)) on.add((top + l * LINE + y) * COLS + left + i * 6 + x);
+        }));
+      });
+      return on;
+    });
     dots = [];
-    for (let y = 4; y < view.height; y += 8) for (let x = 4; x < view.width; x += 8) {
-      const i = Math.floor((x - left) / 8), j = Math.floor((y - top) / 8);
-      const on = i >= 0 && j >= 0 && i < cols && j < rows && px[(j * cols + i) * 4 + 3] > 120;
-      if (on || Math.random() < 0.05) dots.push({ x, y, on, phase: Math.random() * 6.28 });
+    for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
+      const on = lit.map((s) => s.has(y * COLS + x)), star = Math.random() < 0.04;
+      if (star || on.includes(true)) dots.push({ x: x * step, y: y * step, on, star, wait: Math.random() * 0.7, phase: Math.random() * 6.28 });
     }
-    draw(0);
+    draw(still ? 0 : performance.now());
   };
   function draw(t) {
-    if (!view) return;
-    const { c, width, height } = view;
-    c.clearRect(0, 0, width, height); c.fillStyle = '#fff';
+    const { c, width, height } = view, turn = Math.floor(t / HOLD), now = turn % QUESTIONS.length;
+    const before = (now + QUESTIONS.length - 1) % QUESTIONS.length, gone = still ? 1 : (t % HOLD) / CHANGE;
+    const big = step * 0.6, small = step * 0.25;
+    c.clearRect(0, 0, width, height);
     for (const d of dots) {
-      const w = 0.5 + 0.5 * Math.sin(d.phase + t * 0.0014);
-      c.globalAlpha = d.on ? 0.45 + 0.55 * w : 0.1 + 0.2 * w;
-      c.fillRect(d.x, d.y, d.on ? 4 : 2, d.on ? 4 : 2);
+      const part = Math.min(1, Math.max(0, (gone - d.wait) / 0.3)); // Each light changes at its own moment.
+      const lit = d.on[before] * (1 - part) + d.on[now] * part, w = 0.5 + 0.5 * Math.sin(d.phase + t * 0.0014);
+      if (lit > 0.02) {
+        c.globalAlpha = lit * (0.7 + 0.3 * w); c.fillStyle = part < 1 ? '#8ea2ff' : '#fff';
+        c.fillRect(d.x, d.y, big, big);
+      } else if (d.star) {
+        c.globalAlpha = 0.1 + 0.2 * w; c.fillStyle = '#fff';
+        c.fillRect(d.x, d.y, small, small);
+      }
     }
   }
-  img.onload = () => { size(); new ResizeObserver(size).observe(canvas); loop(canvas, draw); };
-  img.src = '/logo-mark.png';
+  new ResizeObserver(size).observe(canvas);
+  loop(canvas, draw);
 }
