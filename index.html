@@ -104,10 +104,11 @@
   <form class="pad" id="access-form">
     <div class="tools">
       <label for="tools">Your tools</label>
-      <div id="tools-box"><input id="tools" type="text" role="combobox" maxlength="60" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="tools-list" placeholder="Search or type a tool"></div>
+      <div id="tools-box"><input id="tools" type="text" role="combobox" maxlength="60" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="tools-list" aria-describedby="tools-hint" placeholder="Search or type a tool"></div>
       <ul id="tools-list" role="listbox" aria-label="Tools" hidden></ul>
       <span id="tools-live" class="sr-only" role="status"></span>
     </div>
+    <p id="tools-hint">Add your CRM, calling, email and calendar tools.</p>
     <div class="fields">
       <label for="email">Work email<input id="email" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></label>
       <label for="size">Sales team size<select id="size" name="size"><option>1 to 5</option><option selected>6 to 15</option><option>16 to 50</option><option>More than 50</option></select></label>
