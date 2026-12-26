@@ -3,8 +3,8 @@
 import { track } from './track.js';
 
 const KEY = '73e81c20-e404-4263-a816-b37dfe988984';
-// Suggestions only. Visitors can add any other name.
-const TOOLS = ['HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Aircall', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Gong', 'Chorus', 'Fireflies',
+// Suggestions only. The first six show before anyone types. Visitors can add any other name.
+const TOOLS = ['HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Aircall', 'Gong', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Chorus', 'Fireflies',
   'Apollo', 'Outreach', 'Salesloft', 'Instantly', 'Close', 'Freshsales', 'Zoho CRM', 'Attio', 'Copper', 'Microsoft Dynamics', 'LinkedIn Sales Navigator', 'Calendly', 'Google Sheets', 'Notion', 'Intercom', 'WhatsApp'];
 const SHOWN = 6, MOST = 20;
 
