@@ -7,8 +7,8 @@ import WeekSheet from './app/WeekSheet.jsx';
 import { DEPTHS, followUps, loadIndex, periods, think } from './app/engine.js';
 import { track } from './track.js';
 
-const IDEAS = ['Who closed the most calls?', "Why is Daniel's close rate dropping?", 'How did the team handle the phone outage?', 'Who improved the most?'];
-const COMMANDS = [['closed', 'Who closed the most calls?'], ['improved', 'Who improved the most?'], ['slipping', 'Who is slipping?'], ['callbacks', 'Who missed call backs?']]
+const IDEAS = ['Who booked the most meetings?', "Why is Daniel's booking rate dropping?", 'Which deals are at risk?', 'Who improved the most?'];
+const COMMANDS = [['meetings', 'Who booked the most meetings?'], ['deals', 'Who won the most deals?'], ['improved', 'Who improved the most?'], ['slipping', 'Who is slipping?'], ['followups', 'Who missed follow ups?']]
   .map(([key, send]) => ({ key, name: `/${key}`, description: send, send }));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sheetInHash = () => (/^#(record|week)-/.test(location.hash) ? location.hash.slice(1) : null);
@@ -68,10 +68,10 @@ export default function Demo({ portal }) {
         <>
           {failed ? <p role="alert">The sample could not be loaded. Refresh the page to try again.</p> : null}
           {index ? (
-            <PromptBar placeholder="Ask about the sample team" inputLabel="Your question" plusLabel="Choose a person" modelLabel="Choose weeks" effortLabel="Choose how much to read"
+            <PromptBar placeholder="Ask about the sample sales team" inputLabel="Your question" plusLabel="Choose a person" modelLabel="Choose weeks" effortLabel="Choose how much to read"
               sources={people} commands={COMMANDS} models={period} efforts={Object.keys(DEPTHS)} defaultEffort="Standard read"
               busy={busy} onSend={ask} onStop={stop} width={800} sparkColor="#4f6dff" autoFocus={false} />
-          ) : failed ? null : <div className="demo-wait" role="status">Loading the sample team</div>}
+          ) : failed ? null : <div className="demo-wait" role="status">Loading the sample sales team</div>}
           {turn ? (
             <div className="result" ref={result} key={turn.id} aria-live="polite">
               <Turn index={index} turn={turn} ideas={turn.answer ? followUps(index, turn.question, turn) : []} onAsk={(q) => ask(q, { model: turn.used.period, effort: turn.used.effort }, 'follow_up')} />
@@ -85,12 +85,12 @@ export default function Demo({ portal }) {
   );
 }
 
-// The sample itself: one square per person per day, brighter when more calls were handled.
+// The sample itself: one square per person per day, brighter after more live calls.
 function Days({ data }) {
   const dates = [...new Set(data.days.map((d) => d.date))].sort();
   const all = data.days.map((d) => d.calls), low = Math.min(...all), high = Math.max(...all);
   return (
-    <div className="days" role="img" aria-label="Calls handled each day by six people over six weeks">
+    <div className="days" role="img" aria-label="Live calls each day for six reps over six weeks">
       {data.people.map((p) => (
         <div key={p.id}>
           <span>{p.name.split(' ')[0]}</span>

@@ -4,12 +4,12 @@ import { figureAnswer, profile } from './figures.js';
 import { content, terms, sentences } from './text.js';
 
 export const MIN_SUPPORT = 0.72;
-const DOWN = /^(behind|drop\w*|slip\w*|declin\w*|fall\w*|fell|down|worse|struggl\w*|low|lower|lowest)$/;
-const META = new RegExp(DOWN.source.slice(0, -2) + '|targets?|doing|going|getting|summar\\w*|update|progress|latest|recent|recently|perform\\w*|improv\\w*|better|up|high|higher|clos\\w*|rate|calls?|callbacks?|last|june|july|\\d+)$');
+const DOWN = /^(behind|drop\w*|slip\w*|declin\w*|fall\w*|fell|down|worse|struggl\w*|low|lower|lowest|lose|losing|loss|lost)$/;
+const META = new RegExp(DOWN.source.slice(0, -2) + '|targets?|quotas?|doing|going|getting|summar\\w*|update|progress|latest|recent|recently|perform\\w*|improv\\w*|better|up|high|higher|clos\\w*|book\\w*|meetings?|deals?|won|win\\w*|rate|calls?|followups?|last|june|july|\\d+)$');
 // "Why is Daniel dropping?" names no topic, so these words find the records that describe trouble.
 const TROUBLE = {
-  calls: 'transferred to billing, unsure, wrong answer, on hold, asked for training on disputes',
-  callbacks: 'missed call backs, no reminders, call back list, moved to next week',
+  meetings: 'no meeting booked, went straight into the pitch, unsure about the discount rules, no clear answer on price, asked for training on price objections',
+  followups: 'missed follow ups, no reminders, follow up list, moved to next week',
 };
 
 // Steps 1 to 4. The server runs the same steps before it calls the model.
@@ -28,14 +28,14 @@ export function prepare(index, question, chosen, depth = 6) {
   const topic = content(question.replace(/['’]s\b/g, '')).filter((w) => !index.data.people.some((p) => p.name.toLowerCase().split(' ').includes(w)));
   if (scope.named.length && topic.every((w) => META.test(w))) {
     const falling = topic.some((w) => DOWN.test(w));
-    const about = chosen.topic ?? (topic.some((w) => /^callbacks?$/.test(w)) ? 'callbacks' : 'calls');
-    const found = falling ? search(index, TROUBLE[about], scope, depth).hits
+    const about = chosen.topic ?? (topic.some((w) => /^followups?$/.test(w)) ? 'followups' : 'meetings');
+    const found = falling ? search(index, (TROUBLE[about] ?? TROUBLE.meetings), scope, depth).hits
       : index.chunks.filter((c) => inside(scope, c)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, depth).map((chunk) => ({ chunk }));
     if (found.length) return { scope, hits: found.map((h) => ({ ...h, rule: falling ? 'Signs of trouble' : 'Newest records' })), support: 1, lead: scope.people.map((p) => profile(index, scope, p)).join(' ') };
   }
   // Go on when most of the question is covered, or when two of its topic words share a record.
   if ((support < MIN_SUPPORT && together < 2) || !hits.length) {
-    return stop('The connected tools hold nothing on that. Try a longer period, or ask about calls, customers, call backs or emails.', { hits, support });
+    return stop('The connected tools hold nothing on that. Try a longer period, or ask about calls, meetings, deals or follow ups.', { hits, support });
   }
   return { scope, hits, support, together, lead: '' };
 }

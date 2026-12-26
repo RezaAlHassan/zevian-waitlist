@@ -3,35 +3,34 @@ import { resolveScope } from './retrieve.js';
 import { byWeek, METRICS, weeksIn } from './figures.js';
 import { niceDate, words, MONTHS } from './text.js';
 
-const LIMIT = { closed: 1000, closeRate: 100, handled: 1000, callbacks: 1000, callbackRate: 100 };
+const LIMIT = { booked: 1000, bookRate: 100, calls: 1000, won: 1000, closeRate: 100, followUps: 1000, followRate: 100 };
 export const canTarget = (t) => LIMIT[t?.measure] && t.value > 0;
 // What a "why" question about a target should look for.
 export function targetTopic(question, saved) {
-  if (!/\btargets?\b/i.test(question)) return undefined;
+  if (!/\b(targets?|quotas?)\b/i.test(question)) return undefined;
   const topics = [...new Set(saved.map((t) => METRICS[t.measure].topic))];
   return topicOf(question) ?? (topics.length === 1 ? topics[0] : undefined);
 }
 export const targetName = (t) => METRICS[t.measure].name(t.value);
 
-const EXAMPLE = 'Try “Each rep should close 75 calls a week”.';
+const EXAMPLE = 'Try “Each rep should book 10 meetings a week”.';
 const NUMBER = /(\d+(?:\.\d+)?)\s*(%|percent\b)?/i;
-const CUE = /\b(targets?|goals?|should|must|needs?|aim|at least|minimum|expect\w*|weekly|(a|per|each|every) week)\b/i;
+const CUE = /\b(targets?|goals?|quotas?|should|must|needs?|aim|at least|minimum|expect\w*|weekly|(a|per|each|every) week)\b/i;
 const QUESTION = /^\s*(who|what|which|why|how|when|did|does|do|is|are|was|were|has|have|can|could|show)\b|\?\s*$/i;
-const CHANGE = /\b(set|add|change|update|raise|lower|make)\b.*\b(targets?|goals?)\b/i;
+const CHANGE = /\b(set|add|change|update|raise|lower|make)\b.*\b(targets?|goals?|quotas?)\b/i;
 
 function topicOf(text) {
   const w = words(text), has = (...list) => list.some((x) => w.includes(x));
-  if (has('callback', 'callbacks')) return 'callbacks';
-  return has('call', 'calls', 'resolution') ? 'calls' : null;
+  if (has('followup')) return 'followups';
+  if (has('meeting', 'meetings', 'demo', 'demos', 'book', 'booked', 'booking')) return 'meetings';
+  if (has('deal', 'deals', 'win', 'close')) return 'deals';
+  return has('call', 'calls') ? 'calls' : null;
 }
-function measureOf(topic, text, percent) {
-  if (topic === 'callbacks') return percent ? 'callbackRate' : 'callbacks';
-  if (topic !== 'calls') return null;
-  if (percent) return 'closeRate';
-  return /\b(handled?|take|taken|answer(ed)?|receive)\b/i.test(text) ? 'handled' : 'closed';
-}
+// Each topic has a count and a rate. Calls have a count only.
+const MEASURE = { meetings: ['booked', 'bookRate'], deals: ['won', 'closeRate'], followups: ['followUps', 'followRate'], calls: ['calls'] };
+const measureOf = (topic, percent) => MEASURE[topic][percent ? 1 : 0] ?? null;
 
-// "75 calls and 90% of call backs" holds two targets. A piece without a number belongs to its neighbour.
+// "10 meetings and 90% of follow ups" holds two targets. A piece without a number belongs to its neighbour.
 function pieces(text) {
   const out = [];
   let held = '';
@@ -52,9 +51,9 @@ function readTargets(index, text, saved) {
     else if (/\b(everyone|everybody|each|every|all|team)\b(?! week)/i.test(piece)) people = [];
     topic = topicOf(piece) ?? topic;
     const known = [...new Set(saved.map((t) => t.measure))];
-    const measure = topic ? measureOf(topic, piece, percent) : known.length === 1 ? known[0] : null;
+    const measure = topic ? measureOf(topic, percent) : known.length === 1 ? known[0] : null;
     const value = Number(digits);
-    if (!measure) return { error: `Targets work with calls and call backs. ${EXAMPLE}` };
+    if (!measure) return { error: `Targets work with live calls, meetings, deals and follow ups. ${EXAMPLE}` };
     if (!(value > 0 && value <= LIMIT[measure])) return { error: `A target for this must be above 0 and up to ${LIMIT[measure]}. ${EXAMPLE}` };
     for (const person of people.length ? people : [null]) found.push({ measure, value, person });
   }
@@ -80,7 +79,7 @@ function compare(index, scope, targets) {
     });
     const order = (r) => (r.met === false ? r.value / r.target : r.met ? 10 + r.value / r.target : 100);
     const team = targets.find((t) => t.measure === measure && !t.person);
-    return { measure, title: rows.length && rows.every((r) => r.target === rows[0].target) ? `${m.name(rows[0].target)} a week` : team ? `${m.name(team.value)}, with personal targets` : `Personal targets for ${m.topic === 'callbacks' ? 'call backs' : 'calls'}`,
+    return { measure, title: rows.length && rows.every((r) => r.target === rows[0].target) ? `${m.name(rows[0].target)} a week` : team ? `${m.name(team.value)}, with personal targets` : `Personal targets for ${m.topic === 'followups' ? 'follow ups' : m.topic}`,
       rows: rows.sort((a, b) => order(a) - order(b)) };
   }).filter((g) => g.rows.length);
   return { date, groups };
@@ -102,7 +101,7 @@ function sentence({ rows }) {
 export function targetTurn(index, message, chosen, saved = []) {
   const months = new RegExp(`\\b(${MONTHS.join('|')})\\s+\\d+|\\b\\d+\\s+(${MONTHS.join('|')})\\b`, 'gi');
   const text = message.replace(months, ' ').replace(/\b(\d+)\s+weeks?\b/gi, ' ');
-  const about = /\b(targets?|goals?)\b/i.test(text), question = QUESTION.test(text);
+  const about = /\b(targets?|goals?|quotas?)\b/i.test(text), question = QUESTION.test(text);
   if (/\b(why|how come)\b/i.test(text)) return null;
   const say = (reply, steps, extra) => ({ targets: saved, steps, settled: 'Checked your targets', answer: { kind: 'targets', text: reply, groups: [], cited: [] }, ...extra });
 
@@ -138,8 +137,8 @@ export function targetTurn(index, message, chosen, saved = []) {
   if (setting && show.every((t) => t.person)) scope.people = scope.people.filter((p) => show.some((t) => t.person === p));
   const { date, groups } = compare(index, scope, show);
   if (!date || !groups.length) return say(`${lead}There is no HubSpot activity to compare for these people and dates.`, steps, { targets });
-  steps.push(`Added up ${index.data.weeks.filter((d) => d >= scope.from && d <= scope.to).length || 1} weeks of HubSpot calls`, `Compared the week ending ${niceDate(date)} with the target`);
+  steps.push(`Added up ${index.data.weeks.filter((d) => d >= scope.from && d <= scope.to).length || 1} weeks of HubSpot activity`, `Compared the week ending ${niceDate(date)} with the target`);
   const summary = groups.map((g) => (groups.length > 1 ? `For ${g.title}: ` : '') + sentence(g)).join(' ');
-  return { targets, steps, settled: setting ? 'Saved the target and compared the calls' : 'Compared the calls with your targets',
+  return { targets, steps, settled: setting ? 'Saved the target and compared the figures' : 'Compared the figures with your targets',
     answer: { kind: 'targets', text: `${lead}In the week ending ${niceDate(date)}: ${summary}`.replace(/: For/, ', for'), groups, cited: [] } };
 }

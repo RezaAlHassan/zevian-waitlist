@@ -46,9 +46,10 @@ export default function WeekSheet({ index, open, onClose }) {
           {week.record ? <Item c={week.record} chosen /> : null}
           {week.sum ? (
             <dl className="stats">
-              <div><dt>Calls</dt><dd>{week.sum.calls}</dd></div>
-              <div><dt>Closed</dt><dd>{week.sum.closed}</dd></div>
-              <div><dt>Call backs</dt><dd>{week.sum.made} of {week.sum.due}</dd></div>
+              <div><dt>Live calls</dt><dd>{week.sum.calls}</dd></div>
+              <div><dt>Meetings booked</dt><dd>{week.sum.booked}</dd></div>
+              <div><dt>Deals won</dt><dd>{week.sum.won}</dd></div>
+              <div><dt>Follow ups</dt><dd>{week.sum.made} of {week.sum.due}</dd></div>
             </dl>
           ) : null}
           {week.list.length ? <h3>{week.record ? 'Also this week' : 'Saved from their tools'}</h3> : null}

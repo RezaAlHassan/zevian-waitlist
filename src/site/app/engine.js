@@ -4,7 +4,7 @@ import { prepare, quoteAnswer, MIN_SUPPORT } from '../rag/answer.js';
 import { niceDate } from '../rag/text.js';
 import { canTarget, targetTopic, targetTurn } from '../rag/targets.js';
 
-export const SAMPLE_TARGET = 'Each rep should close 75 calls a week';
+export const SAMPLE_TARGET = 'Each rep should book 10 meetings a week';
 export const DEPTHS = { 'Quick read': { read: 3, quotes: 2 }, 'Standard read': { read: 6, quotes: 3 }, 'Deep read': { read: 10, quotes: 6 } };
 
 export async function loadIndex() {
@@ -18,7 +18,7 @@ const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
 
 export function periods(index) {
   const { days, weeks } = index.data;
-  const make = (key, name, from, to) => ({ key, name, tag: `${sum(days.filter((d) => d.date >= from && d.date <= to), 'calls').toLocaleString('en')} calls`, from, to });
+  const make = (key, name, from, to) => ({ key, name, tag: `${sum(days.filter((d) => d.date >= from && d.date <= to), 'calls').toLocaleString('en')} live calls`, from, to });
   const start = days.map((d) => d.date).sort()[0], end = weeks.at(-1);
   return [
     make('all', 'All weeks', start, end),
@@ -72,8 +72,8 @@ export function think(index, question, period, effort, tools) {
   const steps = [prep.scope.tools.length ? `Opened ${and(prep.scope.tools.map((t) => index.toolNames[t]))} for ${who}, ${rangeText(prep.scope)}` : 'Found no tool turned on'];
   let settled;
   if (prep.done?.kind === 'numbers') {
-    steps.push('Saw a question about figures', `Added up ${calls.toLocaleString('en')} calls`);
-    settled = `Counted from ${calls.toLocaleString('en')} calls`;
+    steps.push('Saw a question about figures', `Added up ${calls.toLocaleString('en')} live calls`);
+    settled = `Counted from ${calls.toLocaleString('en')} live calls`;
   } else if (prep.done) {
     steps.push(prep.support < MIN_SUPPORT && prep.support > 0 ? `Checked coverage: ${Math.round(prep.support * 100)}% of the question, ${Math.round(MIN_SUPPORT * 100)}% needed` : 'Found nothing to answer from');
     settled = 'Stopped before answering';
@@ -100,6 +100,6 @@ export function followUps(index, question, turn) {
   }
   const person = index.chunks.find((c) => c.id === turn.answer.cited?.[0])?.person ?? turn.answer.groups?.[0]?.rows[0]?.person;
   const first = person && index.names[person].split(' ')[0];
-  const pool = [first && `How is ${first} doing?`, 'Who improved the most?', 'Did anyone promise the wrong refund period?', 'How did the team handle the phone outage?'];
+  const pool = [first && `How is ${first} doing?`, 'Who improved the most?', 'Did anyone quote the old price?', 'Which deals are at risk?'];
   return pool.filter((q) => q && q !== question).slice(0, 2);
 }
