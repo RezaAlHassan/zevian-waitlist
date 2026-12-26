@@ -1,4 +1,4 @@
-// Two small canvases: the field of lights behind the first screen, and the board of questions at the end.
+// Two small canvases: the field of lights behind the first screen, and the flow at the end.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STEP = 10, DOT = 2;
 
@@ -9,10 +9,10 @@ function fit(canvas) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { c, width, height };
 }
-// Draws about 14 times a second, and only while the canvas is on screen.
-function loop(canvas, draw) {
+// Draws only while the canvas is on screen.
+function loop(canvas, draw, every = 70) {
   let seen = false, last = 0, frame = 0;
-  const tick = (t) => { frame = seen ? requestAnimationFrame(tick) : 0; if (t - last > 70) { last = t; draw(t); } };
+  const tick = (t) => { frame = seen ? requestAnimationFrame(tick) : 0; if (t - last > every) { last = t; draw(t); } };
   const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !still && !frame) frame = requestAnimationFrame(tick); });
   watch.observe(canvas);
 }
@@ -47,58 +47,57 @@ function loop(canvas, draw) {
   addEventListener('zevian:ask', () => { if (!still) asked = performance.now(); });
 }
 
-// Letters for the board, five lights wide and seven high. Each number is one row, read as five bits.
-const LETTERS = {
-  A: [14, 17, 17, 31, 17, 17, 17], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16],
-  G: [14, 17, 16, 23, 17, 17, 14], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31],
-  M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], R: [30, 17, 17, 30, 20, 18, 17],
-  S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], W: [17, 17, 17, 21, 21, 21, 10], Y: [17, 17, 10, 4, 4, 4, 4], '?': [14, 17, 1, 2, 4, 0, 4],
-};
-// The label of the canvas in index.html lists the same questions.
-const QUESTIONS = [['WHO NEEDS', 'COACHING?'], ['WHICH DEALS', 'ARE AT RISK?'], ['WHO MISSED', 'FOLLOW UPS?'], ['WHY ARE WE', 'LOSING', 'DEALS?']];
-const HOLD = 4200, CHANGE = 900, COLS = 79, LINE = 11;
-
+// Many streams flow into a turning sphere and leave as one line.
 {
-  const canvas = document.getElementById('board');
-  let view, dots = [], step = 8;
+  const canvas = document.getElementById('flow');
+  const STREAMS = 13, GAP = 7, POINTS = 420, BLUE = '#8ea2ff';
+  let view, chains = [], line = [], ball;
+  const sphere = Array.from({ length: POINTS }, (_, i) => { // Evenly spread points on a sphere.
+    const y = 1 - (2 * (i + 0.5)) / POINTS, turn = i * 2.39996, r = Math.sqrt(1 - y * y);
+    return { x: Math.cos(turn) * r, y, z: Math.sin(turn) * r };
+  });
   const size = () => {
     view = fit(canvas);
-    step = view.width / COLS;
-    const rows = Math.floor(view.height / step);
-    const lit = QUESTIONS.map((lines) => {
-      const on = new Set(), top = Math.round((rows - lines.length * LINE + LINE - 7) / 2);
-      lines.forEach((line, l) => {
-        const left = Math.round((COLS - line.length * 6 + 1) / 2);
-        [...line].forEach((ch, i) => LETTERS[ch]?.forEach((bits, y) => {
-          for (let x = 0; x < 5; x++) if (bits & (16 >> x)) on.add((top + l * LINE + y) * COLS + left + i * 6 + x);
-        }));
-      });
-      return on;
-    });
-    dots = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
-      const on = lit.map((s) => s.has(y * COLS + x)), star = Math.random() < 0.04;
-      if (star || on.includes(true)) dots.push({ x: x * step, y: y * step, on, star, wait: Math.random() * 0.7, phase: Math.random() * 6.28 });
-    }
-    draw(still ? 0 : performance.now());
-  };
-  function draw(t) {
-    const { c, width, height } = view, turn = Math.floor(t / HOLD), now = turn % QUESTIONS.length;
-    const before = (now + QUESTIONS.length - 1) % QUESTIONS.length, gone = still ? 1 : (t % HOLD) / CHANGE;
-    const big = step * 0.6, small = step * 0.25;
-    c.clearRect(0, 0, width, height);
-    for (const d of dots) {
-      const part = Math.min(1, Math.max(0, (gone - d.wait) / 0.3)); // Each light changes at its own moment.
-      const lit = d.on[before] * (1 - part) + d.on[now] * part, w = 0.5 + 0.5 * Math.sin(d.phase + t * 0.0014);
-      if (lit > 0.02) {
-        c.globalAlpha = lit * (0.7 + 0.3 * w); c.fillStyle = part < 1 ? '#8ea2ff' : '#fff';
-        c.fillRect(d.x, d.y, big, big);
-      } else if (d.star) {
-        c.globalAlpha = 0.1 + 0.2 * w; c.fillStyle = '#fff';
-        c.fillRect(d.x, d.y, small, small);
+    const { width, height } = view, r = Math.min(width * 0.16, height * 0.25), x = width * 0.54, y = height / 2;
+    ball = { x, y, r };
+    chains = Array.from({ length: STREAMS }, (_, i) => {
+      const side = (i / (STREAMS - 1)) * 2 - 1, from = y + side * height * 0.42, to = y + side * r * 0.72;
+      const end = x - Math.sqrt(r * r - (to - y) ** 2) - 5, dots = [];
+      let px = 0, py = from, far = 0;
+      for (let n = 0; n <= 400; n++) { // Walks the curve and drops a light every few pixels.
+        const u = n / 400, k = u * u * (3 - 2 * u), qx = u * end, qy = from + (to - from) * k;
+        far += Math.hypot(qx - px, qy - py); px = qx; py = qy;
+        if (far >= GAP) { far = 0; dots.push({ x: qx, y: qy, u }); }
       }
+      return { dots, pace: 0.00011 + ((i * 7) % 5) * 0.000018, start: (i * 0.618) % 1 };
+    });
+    line = [];
+    for (let px = x + r + 8; px < width; px += GAP) line.push({ x: px, u: (px - x - r) / (width - x - r) });
+    draw(still ? 4000 : performance.now());
+  };
+  const pulse = (at) => (1 - at + Math.floor(at)) ** 5; // Bright at the front, with a fading tail.
+  const dot = (c, x, y, s) => c.fillRect(x - s / 2, y - s / 2, s, s);
+  function draw(t) {
+    const { c, width, height } = view, { x, y, r } = ball;
+    c.clearRect(0, 0, width, height);
+    for (const { dots, pace, start } of chains) for (const d of dots) {
+      const p = pulse(1 + start + t * pace * 2 - d.u * 1.4 + 2), edge = Math.min(1, d.u * 6);
+      c.globalAlpha = edge * (0.16 + 0.84 * p); c.fillStyle = p > 0.12 ? BLUE : '#fff';
+      dot(c, d.x, d.y, 2 + 1.5 * p);
     }
+    const spin = t * 0.00035, cos = Math.cos(spin), sin = Math.sin(spin);
+    c.fillStyle = '#fff';
+    for (const s of sphere) {
+      const px = s.x * cos + s.z * sin, near = (s.z * cos - s.x * sin + 1) / 2, wave = 0.5 + 0.5 * Math.sin(px * 4 - t * 0.002);
+      c.globalAlpha = 0.1 + near * (0.45 + 0.45 * wave);
+      dot(c, x + px * r, y + s.y * r, 1.2 + near * 2);
+    }
+    for (const d of line) {
+      const p = pulse(3 + t * 0.0003 - d.u * 1.2);
+      for (const row of [-1, 0, 1]) { c.globalAlpha = (row ? 0.3 : 0.75) + (row ? 0.4 : 0.25) * p; dot(c, d.x, y + row * GAP, row ? 2 + p : 3.5); }
+    }
+    c.globalAlpha = 1;
   }
   new ResizeObserver(size).observe(canvas);
-  loop(canvas, draw);
+  loop(canvas, draw, 30);
 }
