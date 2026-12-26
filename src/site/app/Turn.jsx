@@ -56,7 +56,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
                     <Face id={q.person} name={q.name} />
                     <span className="quote-who"><strong>{q.name}</strong> <ToolMark id={q.tool} /> {q.kind}, {niceDate(q.date)}</span>
                     <span className="quote-open">Open record</span>
-                    <span className="quote-text"><span className="soft">{q.contact}:</span> <Marked text={q.text} mark={q.mark} /></span>
+                    <span className="quote-text">{q.kind === 'transcript' ? null : <span className="soft">{q.contact}: </span>}<Marked text={q.text} mark={q.mark} /></span>
                   </a>
                 </motion.li>
               ))}
