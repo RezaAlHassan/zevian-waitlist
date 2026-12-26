@@ -6,14 +6,14 @@ export default function Privacy() {
             <Navbar />
             <main className="pt-24 pb-16 px-6">
                 <div className="max-w-3xl mx-auto">
-                    <p className="text-xs text-muted-foreground mb-2">Last updated: April 15, 2026</p>
+                    <p className="text-xs text-muted-foreground mb-2">Last updated: December 27, 2026</p>
                     <h1 className="text-3xl font-semibold mb-8">Privacy Policy</h1>
 
                     <p className="text-muted-foreground mb-8">
-                        This Privacy Policy explains how Zevian collects, uses, stores, and protects personal data when you use our platform. We are committed to handling your data responsibly and transparently.
+                        This Privacy Policy explains how Zevian collects, uses, stores, and protects personal data when you visit our website or use our platform. We are committed to handling your data responsibly and transparently.
                     </p>
                     <p className="text-muted-foreground mb-10">
-                        Zevian is operated by Reza Hassan, a sole proprietor based in Bangladesh. Our platform is available at app.zevian.co. If you have questions about this policy, contact us at{' '}
+                        Zevian is operated by Reza Hassan, a sole proprietor based in Bangladesh. This policy covers our website at zevian.co and our platform at app.zevian.co. If you have questions about this policy, contact us at{' '}
                         <a href="mailto:hello@zevian.co" className="text-foreground underline underline-offset-4">hello@zevian.co</a>.
                     </p>
 
@@ -25,6 +25,7 @@ export default function Privacy() {
                                 <li><strong>Customers</strong>: Organizations or individuals who subscribe to Zevian</li>
                                 <li><strong>Managers</strong>: Users who manage teams within a Customer account</li>
                                 <li><strong>Employees</strong>: Team members whose performance data is tracked through the Platform</li>
+                                <li><strong>Visitors</strong>: People who visit zevian.co, try the demo or ask for early access</li>
                             </ul>
                             <p className="mt-3">If you are an Employee, your data is processed on behalf of your employer (the Customer). For questions about how your employer uses your data within Zevian, please contact them directly.</p>
                         </Section>
@@ -54,6 +55,14 @@ export default function Privacy() {
                             <SubSection title="2.4 Billing data">
                                 <p>Payment is handled entirely by a third-party payment processor. We do not store credit card numbers or payment details. We receive confirmation of successful transactions and subscription status only.</p>
                             </SubSection>
+                            <SubSection title="2.5 Website and early access data">
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li><strong>Early access form:</strong> your email address, your team size, the tools you select and any tool you name</li>
+                                    <li><strong>Sent with the form:</strong> our form provider may record your IP address, browser type, the time and the page you came from to deliver the message and prevent spam</li>
+                                    <li><strong>Analytics:</strong> pages visited, device and browser details, general location, and whether you asked the demo a question, picked a tool or signed up. Google Analytics starts when the website loads and uses cookies. You can block these cookies in your browser settings or use the <a href="https://tools.google.com/dlpage/gaoptout" className="text-foreground underline underline-offset-4">Google Analytics opt out add on</a>.</li>
+                                    <li><strong>The demo:</strong> it runs in your browser on invented data. The questions you type are not sent to us. If you type a target, it is saved in your own browser.</li>
+                                </ul>
+                            </SubSection>
                         </Section>
 
                         <Section title="3. How We Use Your Data">
@@ -66,6 +75,8 @@ export default function Privacy() {
                                 <li>Respond to support requests</li>
                                 <li>Detect and prevent fraud or misuse</li>
                                 <li>Improve the Platform based on anonymized usage patterns</li>
+                                <li>Contact you about early access and when your tools are ready to connect</li>
+                                <li>Learn which tools and features visitors want, so we can decide what to build</li>
                             </ul>
                             <p className="mt-3">We do not use your data for advertising. We do not sell your data to third parties.</p>
                         </Section>
@@ -103,6 +114,8 @@ export default function Privacy() {
                                             ['Google Gemini API', 'AI report scoring'],
                                             ['Netlify', 'Platform hosting'],
                                             ['Resend', 'Transactional email delivery'],
+                                            ['Web3Forms', 'Early access form delivery'],
+                                            ['Google Analytics', 'Website analytics'],
                                         ].map(([service, purpose]) => (
                                             <tr key={service}>
                                                 <td className="px-4 py-3 font-medium">{service}</td>
@@ -120,6 +133,7 @@ export default function Privacy() {
                                 <li><strong>Active accounts:</strong> Data is retained for as long as your subscription is active.</li>
                                 <li><strong>After cancellation:</strong> Data is retained for 30 days following account cancellation, then permanently deleted unless you request earlier deletion.</li>
                                 <li><strong>Employee records:</strong> Employees deactivated within the Platform have their records retained (as inactive) to preserve historical performance data. Customers may request deletion of specific records by contacting us.</li>
+                                <li><strong>Early access details:</strong> Kept for up to 12 months after you sign up, or until you ask us to delete them, whichever comes first.</li>
                             </ul>
                         </Section>
 
@@ -142,7 +156,7 @@ export default function Privacy() {
                             <ul className="list-disc pl-5 mt-2 space-y-2">
                                 <li><strong>Contract performance:</strong> Processing necessary to provide the services you have subscribed to</li>
                                 <li><strong>Legitimate interests:</strong> Processing for fraud prevention, security, and Platform improvement</li>
-                                <li><strong>Consent:</strong> Where you have given explicit consent (e.g., marketing communications)</li>
+                                <li><strong>Consent:</strong> Where you have given explicit consent, such as asking for early access or marketing communications. You can withdraw it at any time by contacting us.</li>
                                 <li><strong>Legal obligation:</strong> Where processing is required to comply with applicable law</li>
                             </ul>
                         </Section>
