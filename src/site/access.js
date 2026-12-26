@@ -3,8 +3,8 @@
 import { track } from './track.js';
 
 const KEY = '73e81c20-e404-4263-a816-b37dfe988984';
-// Suggestions only. The first six show before anyone types. Visitors can add any other name.
-const TOOLS = ['HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Aircall', 'Gong', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Chorus', 'Fireflies',
+// Suggestions, shown once someone types. Visitors can add any other name.
+const TOOLS = ['HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Aircall', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Gong', 'Chorus', 'Fireflies',
   'Apollo', 'Outreach', 'Salesloft', 'Instantly', 'Close', 'Freshsales', 'Zoho CRM', 'Attio', 'Copper', 'Microsoft Dynamics', 'LinkedIn Sales Navigator', 'Calendly', 'Google Sheets', 'Notion', 'Intercom', 'WhatsApp'];
 const SHOWN = 6, MOST = 20;
 
@@ -20,11 +20,12 @@ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const clean = (text) => text.trim().replace(/\s+/g, ' ');
 
 function match(text) {
+  if (!text) return [];
   const left = TOOLS.filter((t) => !picked.some((p) => same(p, t))), q = text.toLowerCase();
   const starts = (t) => t.toLowerCase().split(' ').some((w) => w.startsWith(q)) || t.toLowerCase().startsWith(q);
-  const found = q ? [...left.filter(starts), ...left.filter((t) => !starts(t) && t.toLowerCase().includes(q))] : left;
+  const found = [...left.filter(starts), ...left.filter((t) => !starts(t) && t.toLowerCase().includes(q))];
   const out = found.slice(0, SHOWN).map((name) => ({ name, label: name }));
-  if (text && ![...TOOLS, ...picked].some((t) => same(t, text))) out.push({ name: text, label: `Add “${text}”` });
+  if (![...TOOLS, ...picked].some((t) => same(t, text))) out.push({ name: text, label: `Add “${text}”` });
   return out;
 }
 function close() {
@@ -43,7 +44,7 @@ function open() {
   list.replaceChildren(...options.map(({ label }, i) => Object.assign(document.createElement('li'), { id: `tool-${i}`, role: 'option', textContent: label })));
   list.hidden = false;
   input.setAttribute('aria-expanded', 'true');
-  point(text ? 0 : -1); // Enter takes the first match once something is typed.
+  point(0); // Enter takes the first match.
 }
 function draw() {
   box.querySelectorAll('.chosen').forEach((b) => b.remove());
