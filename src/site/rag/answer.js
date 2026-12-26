@@ -45,7 +45,7 @@ export function quoteAnswer(index, question, prep, most = 3) {
   const qv = index.embed(question), qt = new Set(terms(question));
   const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
   const fit = (s) => dot(qv, index.embed(s)) + [...new Set(terms(s))].reduce((n, t) => n + (qt.has(t) ? index.idf(t) : 0), 0) / 3;
-  const quotes = prep.hits.slice(0, most).map(({ chunk: c, rule }) => ({ id: c.id, person: c.person, name: c.name, date: c.date, label: c.label, contact: c.contact, text: c.text,
+  const quotes = prep.hits.slice(0, most).map(({ chunk: c, rule }) => ({ id: c.id, person: c.person, name: c.name, date: c.date, label: c.label, tool: c.tool, kind: c.kind, contact: c.contact, text: c.text,
     mark: rule ? '' : sentences(c.text).map((s) => [s, fit(s)]).sort((a, b) => b[1] - a[1])[0][0] }));
   return { kind: 'quotes', text: prep.lead || '', quotes, cited: quotes.map((q) => q.id) };
 }

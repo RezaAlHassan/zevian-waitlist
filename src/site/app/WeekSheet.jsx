@@ -5,6 +5,7 @@ import { niceDate } from '../rag/text.js';
 import { weekStart } from '../rag/retrieve.js';
 import { total } from '../rag/figures.js';
 import Face from './Face.jsx';
+import ToolMark from './ToolMark.jsx';
 
 // open is "record-<id>" or "week-<person>-<friday>". A record opens its week, with the record first.
 function read(index, open) {
@@ -21,7 +22,7 @@ const Item = ({ c, chosen }) => (
   <section data-cited={chosen || undefined}>
     <div className="section-head"><h3>{c.contact}</h3><span className="soft">{niceDate(c.date)}</span></div>
     <p>{c.text}</p>
-    <p className="soft">{c.label}</p>
+    <p className="soft"><ToolMark id={c.tool} /> {c.kind}</p>
   </section>
 );
 

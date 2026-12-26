@@ -4,6 +4,7 @@ import SourceStack from '../reactbits/SourceStack.jsx';
 import { niceDate } from '../rag/text.js';
 import { rangeText } from './engine.js';
 import Figures from './Figures.jsx';
+import ToolMark, { withMarks } from './ToolMark.jsx';
 import Face, { faceColor, initials } from './Face.jsx';
 
 const rise = (i = 0) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay: 0.12 + i * 0.07, ease: [0.23, 1, 0.32, 1] } });
@@ -42,7 +43,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
   return (
     <>
       <motion.p className="question" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{turn.question}</motion.p>
-      <ThoughtLine label="Checking the tools" doneLabel={turn.settled} steps={turn.steps} working={turn.working} showTimer={false} color="#f5f5f5" glyphColor="#8ea2ff" fontSize={16} />
+      <ThoughtLine label="Checking the tools" doneLabel={turn.settled} steps={turn.steps.map(withMarks)} working={turn.working} showTimer={false} color="#f5f5f5" glyphColor="#8ea2ff" fontSize={16} />
       {a ? (
         <div className="answer">
           <motion.p className="lead" {...rise()}>{a.kind === 'written' ? <Written text={a.text} sources={a.sources} /> : a.text || heading(a)}</motion.p>
@@ -53,7 +54,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
                 <motion.li key={q.id} {...rise(i + 1)}>
                   <a href={`#record-${q.id}`}>
                     <Face id={q.person} name={q.name} />
-                    <span className="quote-who"><strong>{q.name}</strong> {q.label}, {niceDate(q.date)}</span>
+                    <span className="quote-who"><strong>{q.name}</strong> <ToolMark id={q.tool} /> {q.kind}, {niceDate(q.date)}</span>
                     <span className="quote-open">Open record</span>
                     <span className="quote-text"><span className="soft">{q.contact}:</span> <Marked text={q.text} mark={q.mark} /></span>
                   </a>
@@ -71,7 +72,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
                 <tbody>
                   {ranked.map((h) => (
                     <tr key={h.chunk.id}>
-                      <th scope="row"><a href={`#record-${h.chunk.id}`}>{h.chunk.name}, {niceDate(h.chunk.date)}</a><span>{h.chunk.label}</span></th>
+                      <th scope="row"><a href={`#record-${h.chunk.id}`}>{h.chunk.name}, {niceDate(h.chunk.date)}</a><span><ToolMark id={h.chunk.tool} /> {h.chunk.kind}</span></th>
                       <td>{h.keywordRank ?? 'None'}</td><td>{h.vectorRank ?? 'None'}</td>
                     </tr>
                   ))}
