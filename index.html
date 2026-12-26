@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zevian | Ask what your sales team did this week</title>
+<title>Zevian | Know where your sales team needs you</title>
 <link rel="canonical" href="https://zevian.co/">
 <meta property="og:url" content="https://zevian.co/">
 <meta property="og:type" content="website">
-<meta name="description" content="Ask what your sales team did this week. Zevian answers sales managers from the calls, emails and meetings in the tools their reps use, and links every answer to its source. Try it on sample data.">
-<meta property="og:title" content="Ask what your sales team did this week">
+<meta name="description" content="Know where your sales team needs you. Zevian answers sales managers from the calls, emails and meetings in the tools their reps use, and links every answer to its source. Try it on sample data.">
+<meta property="og:title" content="Know where your sales team needs you">
 <meta property="og:description" content="Answers from the tools your reps use, linked to the source.">
 <meta name="theme-color" content="#000000">
 <!-- Google tag (gtag.js) -->
@@ -35,8 +35,8 @@
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="glow" aria-hidden="true"></div>
   <div class="start-copy">
-    <h1>Ask what your sales team did this week.</h1>
-    <p>Get the answer in seconds, without checking five tools or asking every rep. Every answer links to the call, email or meeting behind it.</p>
+    <h1>Know where your sales team needs you.</h1>
+    <p>Ask a question and get the answer in seconds. Every answer links to the call, email or meeting behind it.</p>
   </div>
   <div id="demo"><div class="demo-wait" role="status">Loading the sample sales team</div></div>
 </section>
@@ -48,16 +48,16 @@
   <div class="split">
     <div class="pad">
       <h2 id="proof-h">Open the call behind the answer.</h2>
-      <p class="big">One prospect heard the old price. This question finds it, and two records prove it.</p>
+      <p class="big">One deal needs help before Friday. This question finds it, and two records show why.</p>
     </div>
     <div class="pad chat">
-      <p class="question">Did anyone quote the old price?</p>
-      <p class="lead">Yes. Daniel quoted Carla Voss $6 a person. The price is now $8. <a class="cite" href="#record-daniel-2026-06-24-1" aria-label="Source 1">1</a> Hana honoured the old price once and Carla signed. <a class="cite" href="#record-hana-2026-07-01-1" aria-label="Source 2">2</a></p>
+      <p class="question">Which deals are at risk?</p>
+      <p class="lead">Start with Rosa Klein. Her finance lead prefers Corvane, and she agreed to talk with Priya on Friday. <a class="cite" href="#record-priya-2026-07-07-1" aria-label="Source 1">1</a> Corvane is offering your prospects three free months. <a class="cite" href="#record-priya-2026-07-02-1" aria-label="Source 2">2</a></p>
     </div>
   </div>
   <div class="split even">
-    <a class="record" href="#record-daniel-2026-06-24-1"><span class="n">1</span><span class="who"><strong>Daniel Osei</strong> <img class="tool" src="/tools/aircall.svg" alt="Aircall" title="Aircall" width="16" height="16"> transcript, June 24</span><span class="txt">Daniel quoted the old price. Carla: “What does it cost?” Daniel: <mark>“It is $6 a person.”</mark> The price is now $8.</span></a>
-    <a class="record" href="#record-hana-2026-07-01-1"><span class="n">2</span><span class="who"><strong>Hana Sato</strong> <img class="tool" src="/tools/aircall.svg" alt="Aircall" title="Aircall" width="16" height="16"> transcript, July 1</span><span class="txt">Carla: “I was quoted $6 a person.” Hana: <mark>“I will honour the old price once.”</mark> Carla signed.</span></a>
+    <a class="record" href="#record-priya-2026-07-07-1"><span class="n">1</span><span class="who"><strong>Priya Nair</strong> <img class="tool" src="/tools/aircall.svg" alt="Aircall" title="Aircall" width="16" height="16"> transcript, July 7</span><span class="txt">Deal at risk. Rosa: <mark>“Our finance lead prefers Corvane.”</mark> Priya: “Can we all talk on Friday?” Rosa agreed.</span></a>
+    <a class="record" href="#record-priya-2026-07-02-1"><span class="n">2</span><span class="who"><strong>Priya Nair</strong> <img class="tool" src="/tools/gmail.svg" alt="Gmail" title="Gmail" width="16" height="16"> email, July 2</span><span class="txt">Finished the price guide early. Warned that <mark>Corvane is offering three free months</mark> to our prospects.</span></a>
   </div>
 </section>
 <div class="hatch cross" aria-hidden="true"></div>
@@ -104,10 +104,11 @@
   <form class="pad" id="access-form">
     <div class="tools">
       <label for="tools">Your tools</label>
-      <div id="tools-box"><input id="tools" type="text" role="combobox" maxlength="60" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="tools-list" placeholder="Search or type a tool"></div>
+      <div id="tools-box"><input id="tools" type="text" role="combobox" maxlength="60" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="tools-list" aria-describedby="tools-hint" placeholder="Search or type a tool"></div>
       <ul id="tools-list" role="listbox" aria-label="Tools" hidden></ul>
       <span id="tools-live" class="sr-only" role="status"></span>
     </div>
+    <p id="tools-hint">Add your CRM, calling, email and calendar tools.</p>
     <div class="fields">
       <label for="email">Work email<input id="email" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></label>
       <label for="size">Sales team size<select id="size" name="size"><option>1 to 5</option><option selected>6 to 15</option><option>16 to 50</option><option>More than 50</option></select></label>
