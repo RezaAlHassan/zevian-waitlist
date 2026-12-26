@@ -7,7 +7,7 @@ import WeekSheet from './app/WeekSheet.jsx';
 import { DEPTHS, followUps, loadIndex, periods, think } from './app/engine.js';
 import { track } from './track.js';
 
-const IDEAS = ['Who booked the most meetings?', "Why is Daniel's booking rate dropping?", 'Which deals are at risk?', 'Who improved the most?'];
+const IDEAS = ['Who booked the most meetings?', 'Who needs coaching?', 'Which deals are at risk?', 'Who improved the most?'];
 const COMMANDS = [['meetings', 'Who booked the most meetings?'], ['deals', 'Who won the most deals?'], ['improved', 'Who improved the most?'], ['slipping', 'Who is slipping?'], ['followups', 'Who missed follow ups?']]
   .map(([key, send]) => ({ key, name: `/${key}`, description: send, send }));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
