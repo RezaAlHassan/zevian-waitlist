@@ -54,6 +54,10 @@ test('a drop is explained with signs of trouble', () => {
   const { answer } = run("Why is Daniel's booking rate dropping?");
   assert.ok(answer.quotes.every((x) => x.person === 'daniel') && /pitch|unsure|training|no clear answer/i.test(answer.quotes[0].text), answer.quotes.map((x) => x.text).join('\n'));
 });
+test('answers hold every match and nothing unrelated', () => {
+  assert.ok(run('Which deals are at risk?').answer.quotes.every((x) => x.text.startsWith('Deal at risk.')));
+  assert.ok(run('Who mentioned Corvane?').answer.quotes.every((x) => x.text.includes('Corvane')));
+});
 test('a topic in the question is never ignored in a count', () => {
   for (const q of ['How many calls were about price?', 'Who booked the most Corvane meetings?']) assert.notEqual(run(q).answer.kind, 'numbers');
 });

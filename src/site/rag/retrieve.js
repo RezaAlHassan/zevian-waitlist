@@ -32,10 +32,11 @@ export function buildIndex(data, vec) {
   const chunks = data.records.map((r) => ({ ...r, name: names[r.person], label: `${toolNames[r.tool]} ${r.kind}`, terms: terms(`${r.contact} ${r.text}`) }));
 
   // Remove what every chunk has in common, so the vectors show how chunks differ.
-  const raw = chunks.map((c) => mean(c.text));
+  const said = (c) => c.text.replace(/\b\w+: (?=“)/g, ''); // Speaker names in a transcript say nothing about the topic.
+  const raw = chunks.map((c) => mean(said(c)));
   const centre = raw[0].map((_, i) => raw.reduce((s, v) => s + v[i], 0) / raw.length);
   const embed = (text) => unit(mean(text).map((x, i) => x - centre[i]));
-  chunks.forEach((c) => { c.vector = embed(c.text); });
+  chunks.forEach((c) => { c.vector = embed(said(c)); });
 
   const df = new Map();
   chunks.forEach((c) => new Set(c.terms).forEach((t) => df.set(t, (df.get(t) ?? 0) + 1)));
@@ -97,7 +98,11 @@ export function search(index, question, scope, limit = 6) {
   const support = want ? have / want : 0;
 
   // Words found in more than one in five sections, such as "customer", cannot tell sections apart.
-  const q = [...new Set(terms(query))].filter((t) => (index.df.get(t) ?? 0) <= index.chunks.length / 5);
+  // They count only when the question holds nothing rarer.
+  const asked = [...new Set(terms(query))], rare = asked.filter((t) => (index.df.get(t) ?? 0) <= index.chunks.length / 5);
+  const q = rare.some((t) => index.df.has(t)) ? rare : asked;
+  // A name such as Corvane has no meaning to compare, so its records must hold the word itself.
+  const byWord = plain.some((w) => index.df.has(stem(w)) && !index.wordVec(w));
   const qv = query ? index.embed(query) : null;
   const scored = pool.map((c) => {
     let keyword = 0, matched = 0;
@@ -118,6 +123,6 @@ export function search(index, question, scope, limit = 6) {
   const topKeyword = Math.max(...scored.map((s) => s.keyword)) || 1;
   const topVector = Math.max(...scored.map((s) => s.vector)) || 1;
   scored.forEach((s) => { s.strength = (s.keyword / topKeyword + Math.max(0, s.vector) / topVector) / 2; });
-  const hits = scored.filter((s) => s.fused > 0 && s.strength >= 0.4).sort((a, b) => b.fused - a.fused).slice(0, limit);
+  const hits = scored.filter((s) => s.fused > 0 && (!byWord || s.keyword > 0) && s.strength >= 0.4).sort((a, b) => b.fused - a.fused).slice(0, limit);
   return { hits, support, together: Math.max(...scored.map((s) => s.matched)), pool: pool.length };
 }
