@@ -104,12 +104,12 @@ form.addEventListener('submit', async (e) => {
   add(input.value); // Keeps a name that was typed and left in the field.
   close();
   const button = form.querySelector('[type=submit]');
-  const { email, size } = Object.fromEntries(new FormData(form));
+  const { email, size, role, workplace } = Object.fromEntries(new FormData(form));
   button.disabled = true;
   try {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ access_key: KEY, subject: view.subject, page: view.id, email, team_size: size, tools: picked.join(', ') }),
+      body: JSON.stringify({ access_key: KEY, subject: view.subject, page: view.id, email, team_size: size, role, workplace, tools: picked.join(', ') }),
     });
     if (!res.ok) throw new Error(res.status);
     track('early_access', { view: view.id, team_size: size, tools: picked.length });
