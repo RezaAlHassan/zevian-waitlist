@@ -32,6 +32,9 @@ h2{font-size:clamp(32px,4.2vw,52px);line-height:1.1;letter-spacing:-.045em;text-
 #field{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
 .glow{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .glow::before{content:"";position:absolute;left:50%;bottom:-350px;width:min(1180px,170%);height:760px;transform:translateX(-50%);background:radial-gradient(closest-side,#dbe3ff 0 6%,#a9bbff 24%,#5f80ff 38%,#2a4bf0 54%,#1230a8 70%,#07135299 85%,transparent)}
+.views{display:flex;gap:4px;padding:4px;border:1px solid #ffffff2e;border-radius:26px;background:#000000b8}
+.views a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:#d6d6db;font-size:15px;transition:background .15s,color .15s}.views a:hover{color:#fff}.views a[aria-current]{background:#fafafa;color:#000;font-weight:500}
+.views+.start-copy{margin-top:-16px}
 .start-copy{display:grid;justify-items:center;gap:22px;text-align:center}
 .start h1{font-size:clamp(40px,6.2vw,76px);line-height:1.1;letter-spacing:-.05em;max-width:10em;text-wrap:balance}
 .start-copy p{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:#d9dcea;max-width:31em;text-wrap:balance}
@@ -85,6 +88,7 @@ mark{box-shadow:inset 0 -.45em #2a4bf0a6}
 #access label{display:grid;gap:8px;font-size:15px;color:var(--soft)}
 #access :is(.fields input,select,#tools-box){width:100%;height:52px;padding:0 20px;border:1px solid #333337;border-radius:26px;background-color:#0a0a0b;color:#fff;font:inherit}#access input::placeholder{color:#85858d}
 #access select{appearance:none;background:#0a0a0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-width='1.6'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center}
+#access #size:has(option[value=""]:checked){color:#85858d}
 .tools{position:relative;display:grid;gap:8px}
 #access #tools-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;height:auto;min-height:52px;padding:7px 8px;cursor:text}#tools-box:focus-within{border-color:var(--blue)}
 #tools{flex:1 1 150px;min-width:0;height:36px;padding:0 12px;border:0;outline:0;background:none;color:#fff;font:inherit}

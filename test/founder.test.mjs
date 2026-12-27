@@ -41,7 +41,7 @@ test('a tool that is off is never read for promises', () => {
 test('every promise and page link points to a record', () => {
   const has = (id) => index.data.records.some((r) => r.id === id);
   for (const p of index.data.promises) assert.ok(has(p.made) && (p.work === null || has(p.work)), p.customer);
-  const links = [...read('founders.html').matchAll(/#record-([\w-]+)/g)].map((m) => m[1]);
+  const links = [...read('index.html').matchAll(/#record-([\w-]+)/g)].map((m) => m[1]);
   assert.ok(links.length && links.every(has), links.join(', '));
 });
 test('everyone in both samples has a profile picture', () => {
