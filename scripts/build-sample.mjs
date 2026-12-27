@@ -1,7 +1,7 @@
 // Writes public/data/activity.json, the sample sales team behind the demo.
 // Usage: npm run sample
 // Everything here is invented. No real person, prospect, company or account is described.
-import { writeFileSync } from 'node:fs';
+import { writeSample } from './sample-file.mjs';
 
 const org = 'Fenwick Scheduling';
 const people = [
@@ -101,25 +101,4 @@ const records = [
   ['omar', '2026-07-09', 'meeting', 'New starter', 'Showed a new colleague how to open a call with three questions.'],
 ];
 
-const TOOL = { call: 'hubspot', note: 'hubspot', transcript: 'aircall', email: 'gmail', meeting: 'calendar' };
-const dayBefore = (friday, back) => new Date(Date.parse(friday) - back * 864e5).toISOString().slice(0, 10);
-const part = (total, i) => Math.floor((total * (i + 1)) / 5) - Math.floor((total * i) / 5);
-
-const days = people.flatMap((p) => weeks.flatMap((friday, w) => {
-  const week = figures[p.id][w];
-  if (!week) return [];
-  return [0, 1, 2, 3, 4].map((i) => {
-    const [calls, booked, won, due, made] = week.map((n) => part(n, i));
-    return { person: p.id, date: dayBefore(friday, 4 - i), calls, booked, won, due, made };
-  });
-}));
-
-const seen = {};
-const out = records.map(([person, date, kind, contact, text]) => {
-  const key = `${person}-${date}`;
-  seen[key] = (seen[key] ?? 0) + 1;
-  return { id: `${key}-${seen[key]}`, person, date, tool: TOOL[kind], kind, contact, text };
-});
-
-writeFileSync(new URL('../public/data/activity.json', import.meta.url), JSON.stringify({ org, people, tools, weeks, days, records: out }));
-console.log(`${out.length} records and ${days.length} days written`);
+writeSample('activity.json', { org, people, tools, weeks, figures, records });

@@ -1,6 +1,7 @@
 // Turns retrieved evidence into an answer.
 import { inside, resolveScope, search } from './retrieve.js';
 import { figureAnswer, profile } from './figures.js';
+import { promiseAnswer } from './promises.js';
 import { content, terms, sentences } from './text.js';
 
 export const MIN_SUPPORT = 0.72;
@@ -18,6 +19,8 @@ export function prepare(index, question, chosen, depth = 6) {
   const stop = (text, rest) => ({ scope, hits: [], support: 0, ...rest, done: { kind: 'declined', text, cited: [] } });
   if (scope.outside.length && !scope.people.length) return stop(`${scope.outside.map((p) => index.names[p]).join(' and ')} is outside the scope you picked. Add them to the scope and ask again.`);
   if (!scope.tools.length) return stop('Every tool is turned off. Turn one on in Tools and ask again.');
+  const promised = promiseAnswer(index, question, scope);
+  if (promised) return { scope, hits: [], support: 1, done: promised };
   const counted = figureAnswer(index, question, scope);
   if (counted) return { scope, hits: [], support: 1, done: counted };
   const { hits, support, together, pool } = search(index, question, scope, depth);
@@ -35,7 +38,7 @@ export function prepare(index, question, chosen, depth = 6) {
   }
   // Go on when most of the question is covered, or when two of its topic words share a record.
   if ((support < MIN_SUPPORT && together < 2) || !hits.length) {
-    return stop('The connected tools hold nothing on that. Try a longer period, or ask about calls, meetings, deals or follow ups.', { hits, support });
+    return stop(`The connected tools hold nothing on that. Try a longer period, or ask about ${index.data.topics ?? 'calls, meetings, deals or follow ups'}.`, { hits, support });
   }
   return { scope, hits, support, together, lead: '' };
 }

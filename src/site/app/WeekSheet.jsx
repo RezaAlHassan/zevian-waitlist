@@ -40,7 +40,7 @@ export default function WeekSheet({ index, open, onClose }) {
       {week ? (
         <div className="sheet-body">
           <div className="person">
-            <Face id={week.who} name={index.names[week.who]} />
+            <Face id={week.who} />
             <div><h2>{index.names[week.who]}</h2><p className="soft">{niceDate(week.from)} to {niceDate(week.friday)}</p></div>
             <button type="button" className="icon" onClick={onClose} aria-label="Close activity"><HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} /></button>
           </div>

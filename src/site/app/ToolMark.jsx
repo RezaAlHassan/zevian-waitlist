@@ -1,6 +1,6 @@
 // The logo of a connected tool. Its name stays in the alt text and on hover.
 // Logos: SVG Logos by Gil Barbara (CC0) and Simple Icons (CC0). The marks belong to their owners.
-const NAMES = { hubspot: 'HubSpot', aircall: 'Aircall', gmail: 'Gmail', calendar: 'Google Calendar' };
+const NAMES = { hubspot: 'HubSpot', aircall: 'Aircall', gmail: 'Gmail', calendar: 'Google Calendar', slack: 'Slack', linear: 'Linear' };
 const any = Object.values(NAMES).join('|');
 const RUN = new RegExp(`((?:${any})(?:(?:, | and )(?:${any}))*)`);
 

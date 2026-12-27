@@ -1,10 +1,11 @@
 // Tool search and early access form.
 // Signups go to Web3Forms, with the same public access key as the older waitlist form.
 import { track } from './track.js';
+import { view } from './views.js';
 
 const KEY = '73e81c20-e404-4263-a816-b37dfe988984';
 // Suggestions, shown once someone types. Visitors can add any other name.
-const TOOLS = ['HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Aircall', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Gong', 'Chorus', 'Fireflies',
+const TOOLS = [...view.tools, 'HubSpot', 'Salesforce', 'Pipedrive', 'Gmail', 'Outlook', 'Google Calendar', 'Slack', 'Zoom', 'Google Meet', 'Microsoft Teams', 'Aircall', 'Dialpad', 'RingCentral', 'JustCall', 'CloudTalk', 'Gong', 'Chorus', 'Fireflies',
   'Apollo', 'Outreach', 'Salesloft', 'Instantly', 'Close', 'Freshsales', 'Zoho CRM', 'Attio', 'Copper', 'Microsoft Dynamics', 'LinkedIn Sales Navigator', 'Calendly', 'Google Sheets', 'Notion', 'Intercom', 'WhatsApp'];
 const SHOWN = 6, MOST = 20;
 
@@ -62,7 +63,7 @@ function add(text) {
   if (!name || picked.length >= MOST || picked.some((p) => same(p, name))) return;
   picked.push(name);
   // A typed name goes to the form only. Analytics gets the word "other".
-  track('pick_tool', { tool: TOOLS.includes(name) ? name : 'other' });
+  track('pick_tool', { view: view.id, tool: TOOLS.includes(name) ? name : 'other' });
   live.textContent = `${name} added`;
   draw();
 }
@@ -108,10 +109,10 @@ form.addEventListener('submit', async (e) => {
   try {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ access_key: KEY, subject: 'Zevian early access', email, team_size: size, tools: picked.join(', ') }),
+      body: JSON.stringify({ access_key: KEY, subject: view.subject, page: view.id, email, team_size: size, tools: picked.join(', ') }),
     });
     if (!res.ok) throw new Error(res.status);
-    track('early_access', { team_size: size, tools: picked.length });
+    track('early_access', { view: view.id, team_size: size, tools: picked.length });
     form.reset();
     picked = [];
     draw();
