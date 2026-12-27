@@ -4,6 +4,7 @@ import SourceStack from '../reactbits/SourceStack.jsx';
 import { niceDate } from '../rag/text.js';
 import { rangeText } from './engine.js';
 import Figures from './Figures.jsx';
+import Promises from './Promises.jsx';
 import ToolMark, { withMarks } from './ToolMark.jsx';
 import Face, { faceColor, initials } from './Face.jsx';
 
@@ -34,7 +35,7 @@ function heading(a) {
 
 export default function Turn({ index, turn, ideas, onAsk }) {
   const { answer: a, prep } = turn;
-  const stack = a && a.kind !== 'quotes' ? [...new Set(a.cited)].map((id) => {
+  const stack = a && !['quotes', 'promises'].includes(a.kind) ? [...new Set(a.cited)].map((id) => {
     const c = index.chunks.find((x) => x.id === id);
     return { publisher: c.name, title: `${c.label}, ${niceDate(c.date)}`, href: `#record-${id}`, excerpt: c.text, color: faceColor(c.person), icon: <span className="face-text">{initials(c.name)}</span> };
   }) : [];
@@ -48,6 +49,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
         <div className="answer">
           <motion.p className="lead" {...rise()}>{a.kind === 'written' ? <Written text={a.text} sources={a.sources} /> : a.text || heading(a)}</motion.p>
           {a.groups?.map((g, i) => <motion.div key={g.measure} {...rise(i + 1)}><Figures group={g} /></motion.div>)}
+          {a.promises?.length ? <motion.div {...rise(1)}><Promises list={a.promises} /></motion.div> : null}
           {a.quotes ? (
             <ul className="quotes">
               {a.quotes.map((q, i) => (

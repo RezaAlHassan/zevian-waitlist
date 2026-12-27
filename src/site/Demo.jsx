@@ -6,10 +6,9 @@ import Turn from './app/Turn.jsx';
 import WeekSheet from './app/WeekSheet.jsx';
 import { DEPTHS, followUps, loadIndex, periods, think } from './app/engine.js';
 import { track } from './track.js';
+import { view } from './views.js';
 
-const IDEAS = ['Who booked the most meetings?', 'Who needs coaching?', 'Which deals are at risk?', 'Who improved the most?'];
-const COMMANDS = [['meetings', 'Who booked the most meetings?'], ['deals', 'Who won the most deals?'], ['improved', 'Who improved the most?'], ['slipping', 'Who is slipping?'], ['followups', 'Who missed follow ups?']]
-  .map(([key, send]) => ({ key, name: `/${key}`, description: send, send }));
+const COMMANDS = view.commands.map(([key, send]) => ({ key, name: `/${key}`, description: send, send }));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sheetInHash = () => (/^#(record|week)-/.test(location.hash) ? location.hash.slice(1) : null);
 
@@ -39,7 +38,7 @@ export default function Demo({ portal }) {
 
   async function ask(question, { model, effort } = {}, from = 'typed') {
     if (!index || busy) return;
-    track('ask_question', { from });
+    track('ask_question', { from, view: view.id });
     dispatchEvent(new Event('zevian:ask')); // The lights in the background answer with a ripple.
     const id = ++run.current;
     const used = { period: model ?? period[0], effort: effort ?? 'Standard read' };
@@ -68,18 +67,18 @@ export default function Demo({ portal }) {
         <>
           {failed ? <p role="alert">The sample could not be loaded. Refresh the page to try again.</p> : null}
           {index ? (
-            <PromptBar placeholder="Ask about the sample sales team" inputLabel="Your question" plusLabel="Choose a person" modelLabel="Choose weeks" effortLabel="Choose how much to read"
+            <PromptBar placeholder={view.placeholder} inputLabel="Your question" plusLabel="Choose a person" modelLabel="Choose weeks" effortLabel="Choose how much to read"
               sources={people} commands={COMMANDS} models={period} efforts={Object.keys(DEPTHS)} defaultEffort="Standard read"
               busy={busy} onSend={ask} onStop={stop} width={800} sparkColor="#4f6dff" autoFocus={false} />
-          ) : failed ? null : <div className="demo-wait" role="status">Loading the sample sales team</div>}
+          ) : failed ? null : <div className="demo-wait" role="status">{view.loading}</div>}
           {turn ? (
             <div className="result" ref={result} key={turn.id} aria-live="polite">
               <Turn index={index} turn={turn} ideas={turn.answer ? followUps(index, turn.question, turn) : []} onAsk={(q) => ask(q, { model: turn.used.period, effort: turn.used.effort }, 'follow_up')} />
             </div>
           ) : null}
         </>, 'demo')}
-      {portal(IDEAS.map((q) => <button type="button" key={q} disabled={!index || busy} onClick={() => ask(q, {}, 'suggestion')}>{q}</button>), 'ask-row')}
-      {index ? portal(<Days data={index.data} />, 'days') : null}
+      {portal(view.ideas.map((q) => <button type="button" key={q} disabled={!index || busy} onClick={() => ask(q, {}, 'suggestion')}>{q}</button>), 'ask-row')}
+      {index && document.getElementById('days') ? portal(<Days data={index.data} />, 'days') : null}
       {index ? portal(<WeekSheet index={index} open={open} onClose={close} />, 'sheet') : null}
     </MotionConfig>
   );

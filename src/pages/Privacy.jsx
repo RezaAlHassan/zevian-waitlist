@@ -57,7 +57,7 @@ export default function Privacy() {
                             </SubSection>
                             <SubSection title="2.5 Website and early access data">
                                 <ul className="list-disc pl-5 space-y-1">
-                                    <li><strong>Early access form:</strong> your email address, your team size, the tools you select and any tool you name</li>
+                                    <li><strong>Early access form:</strong> your email address, your team or company size, the tools you select, any tool you name and the page you signed up on</li>
                                     <li><strong>Sent with the form:</strong> our form provider may record your IP address, browser type, the time and the page you came from to deliver the message and prevent spam</li>
                                     <li><strong>Analytics:</strong> pages visited, device and browser details, general location, and whether you asked the demo a question, picked a tool or signed up. Google Analytics starts when the website loads and uses cookies. You can block these cookies in your browser settings or use the <a href="https://tools.google.com/dlpage/gaoptout" className="text-foreground underline underline-offset-4">Google Analytics opt out add on</a>.</li>
                                     <li><strong>The demo:</strong> it runs in your browser on invented data. The questions you type are not sent to us. If you type a target, it is saved in your own browser.</li>

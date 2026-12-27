@@ -8,6 +8,11 @@
   status = 301
 
 [[redirects]]
+  from = "/founders"
+  to = "/founders.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/app.html"
   status = 200

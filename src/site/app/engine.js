@@ -2,6 +2,7 @@
 import { buildIndex, inside, weekStart } from '../rag/retrieve.js';
 import { prepare, quoteAnswer, MIN_SUPPORT } from '../rag/answer.js';
 import { niceDate } from '../rag/text.js';
+import { view } from '../views.js';
 import { canTarget, targetTopic, targetTurn } from '../rag/targets.js';
 
 export const SAMPLE_TARGET = 'Each rep should book 10 meetings a week';
@@ -9,7 +10,7 @@ export const DEPTHS = { 'Quick read': { read: 3, quotes: 2 }, 'Standard read': {
 
 export async function loadIndex() {
   const load = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(path); return r.json(); };
-  const [data, vectors] = await Promise.all([load('/data/activity.json'), load('/data/vectors.json')]);
+  const [data, vectors] = await Promise.all([load(view.data), load('/data/vectors.json')]);
   return buildIndex(data, vectors);
 }
 
@@ -17,8 +18,9 @@ export const rangeText = (s) => (s.from === s.to ? niceDate(s.from) : `${niceDat
 const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
 
 export function periods(index) {
-  const { days, weeks } = index.data;
-  const make = (key, name, from, to) => ({ key, name, tag: `${sum(days.filter((d) => d.date >= from && d.date <= to), 'calls').toLocaleString('en')} live calls`, from, to });
+  const { days, weeks, records } = index.data;
+  const make = (key, name, from, to) => ({ key, name, tag: view.count(
+    days.filter((d) => d.date >= from && d.date <= to), records.filter((r) => r.date >= from && r.date <= to)), from, to });
   const start = days.map((d) => d.date).sort()[0], end = weeks.at(-1);
   return [
     make('all', 'All weeks', start, end),
@@ -45,7 +47,7 @@ async function write(question, scope, depth) {
 }
 
 // Targets stay in this visitor's browser.
-const KEY = 'zevian-ask-targets';
+const KEY = view.targets;
 let targets = [];
 export const hasTargets = () => targets.length > 0;
 try { const kept = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(kept)) targets = kept.filter(canTarget); } catch { /* Storage is blocked: targets last until the page closes. */ }
@@ -74,6 +76,10 @@ export function think(index, question, period, effort, tools) {
   if (prep.done?.kind === 'numbers') {
     steps.push('Saw a question about figures', `Added up ${calls.toLocaleString('en')} live calls`);
     settled = `Counted from ${calls.toLocaleString('en')} live calls`;
+  } else if (prep.done?.kind === 'promises') {
+    const n = prep.done.promises.length;
+    steps.push('Saw a question about promises', `Matched ${n} promise${n === 1 ? '' : 's'} with the work in Linear`);
+    settled = `Checked ${n} promise${n === 1 ? '' : 's'} against the work`;
   } else if (prep.done) {
     steps.push(prep.support < MIN_SUPPORT && prep.support > 0 ? `Checked coverage: ${Math.round(prep.support * 100)}% of the question, ${Math.round(MIN_SUPPORT * 100)}% needed` : 'Found nothing to answer from');
     settled = 'Stopped before answering';
@@ -100,6 +106,6 @@ export function followUps(index, question, turn) {
   }
   const person = index.chunks.find((c) => c.id === turn.answer.cited?.[0])?.person ?? turn.answer.groups?.[0]?.rows[0]?.person;
   const first = person && index.names[person].split(' ')[0];
-  const pool = [first && `How is ${first} doing?`, 'Who improved the most?', 'Did anyone quote the old price?', 'Which deals are at risk?'];
+  const pool = [first && `How is ${first} doing?`, ...view.followUps];
   return pool.filter((q) => q && q !== question).slice(0, 2);
 }
