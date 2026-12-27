@@ -1,8 +1,10 @@
 import { niceDate } from '../rag/text.js';
+import Face from './Face.jsx';
 import ToolMark from './ToolMark.jsx';
 
 const Step = ({ label, record }) => (
   <a href={`#record-${record.id}`}>
+    <Face id={record.person} />
     <span className="soft">{label}</span>
     <span>{record.name} <ToolMark id={record.tool} /> <span className="soft">{niceDate(record.date)}</span></span>
   </a>

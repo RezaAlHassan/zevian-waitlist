@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig, useReducedMotion } from 'motion/react';
-import { UserIcon } from '@hugeicons/core-free-icons';
 import PromptBar from './reactbits/PromptBar.jsx';
+import Face from './app/Face.jsx';
 import Turn from './app/Turn.jsx';
 import WeekSheet from './app/WeekSheet.jsx';
 import { DEPTHS, followUps, loadIndex, periods, think } from './app/engine.js';
@@ -34,7 +34,7 @@ export default function Demo({ portal }) {
   }, [turn?.answer, reduce]);
 
   const period = useMemo(() => (index ? periods(index) : []), [index]);
-  const people = useMemo(() => index?.data.people.map((p) => ({ key: p.id, name: p.name, description: p.title, icon: UserIcon })) ?? [], [index]);
+  const people = useMemo(() => index?.data.people.map((p) => ({ key: p.id, name: p.name, description: p.title, icon: <Face id={p.id} /> })) ?? [], [index]);
 
   async function ask(question, { model, effort } = {}, from = 'typed') {
     if (!index || busy) return;

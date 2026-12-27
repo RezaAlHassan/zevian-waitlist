@@ -1,7 +1,7 @@
 // Checks the founder demo's answers against the sample company. Run with: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { buildIndex } from '../src/site/rag/retrieve.js';
 import { prepare, quoteAnswer } from '../src/site/rag/answer.js';
 
@@ -43,4 +43,8 @@ test('every promise and page link points to a record', () => {
   for (const p of index.data.promises) assert.ok(has(p.made) && (p.work === null || has(p.work)), p.customer);
   const links = [...read('founders.html').matchAll(/#record-([\w-]+)/g)].map((m) => m[1]);
   assert.ok(links.length && links.every(has), links.join(', '));
+});
+test('everyone in both samples has a profile picture', () => {
+  const sales = JSON.parse(read('public/data/activity.json'));
+  for (const p of [...index.data.people, ...sales.people]) assert.ok(existsSync(new URL(`../public/faces/${p.id}.jpg`, import.meta.url)), p.id);
 });

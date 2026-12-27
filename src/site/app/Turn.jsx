@@ -6,7 +6,7 @@ import { rangeText } from './engine.js';
 import Figures from './Figures.jsx';
 import Promises from './Promises.jsx';
 import ToolMark, { withMarks } from './ToolMark.jsx';
-import Face, { faceColor, initials } from './Face.jsx';
+import Face from './Face.jsx';
 
 const rise = (i = 0) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay: 0.12 + i * 0.07, ease: [0.23, 1, 0.32, 1] } });
 
@@ -37,7 +37,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
   const { answer: a, prep } = turn;
   const stack = a && !['quotes', 'promises'].includes(a.kind) ? [...new Set(a.cited)].map((id) => {
     const c = index.chunks.find((x) => x.id === id);
-    return { publisher: c.name, title: `${c.label}, ${niceDate(c.date)}`, href: `#record-${id}`, excerpt: c.text, color: faceColor(c.person), icon: <span className="face-text">{initials(c.name)}</span> };
+    return { publisher: c.name, title: `${c.label}, ${niceDate(c.date)}`, href: `#record-${id}`, excerpt: c.text, icon: <Face id={c.person} /> };
   }) : [];
   const ranked = prep && !prep.done && !prep.hits[0]?.rule ? prep.hits : [];
 
@@ -55,7 +55,7 @@ export default function Turn({ index, turn, ideas, onAsk }) {
               {a.quotes.map((q, i) => (
                 <motion.li key={q.id} {...rise(i + 1)}>
                   <a href={`#record-${q.id}`}>
-                    <Face id={q.person} name={q.name} />
+                    <Face id={q.person} />
                     <span className="quote-who"><strong>{q.name}</strong> <ToolMark id={q.tool} /> {q.kind}, {niceDate(q.date)}</span>
                     <span className="quote-open">Open record</span>
                     <span className="quote-text">{q.kind === 'transcript' ? null : <span className="soft">{q.contact}: </span>}<Marked text={q.text} mark={q.mark} /></span>
