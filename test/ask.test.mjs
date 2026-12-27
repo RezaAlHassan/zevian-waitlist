@@ -74,7 +74,7 @@ test('targets are read and compared', () => {
   assert.equal(targetTurn(index, 'Omar should close 3 deals a week', all).targets[0].measure, 'won');
 });
 test('every record the page links to exists', () => {
-  const links = [...read('index.html').matchAll(/#record-([\w-]+)/g)].map((m) => m[1]);
+  const links = [...read('sales.html').matchAll(/#record-([\w-]+)/g)].map((m) => m[1]);
   assert.ok(links.length);
   for (const id of links) assert.ok(index.data.records.some((r) => r.id === id), id);
 });

@@ -1,4 +1,4 @@
-// Writes public/data/founder.json, the sample company behind the demo on /founders.
+// Writes public/data/founder.json, the sample company behind the founder demo on the home page.
 // Usage: npm run sample
 // Everything here is invented. No real person, customer, company or account is described.
 import { writeSample } from './sample-file.mjs';
